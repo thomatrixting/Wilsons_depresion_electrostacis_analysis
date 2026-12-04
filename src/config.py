@@ -17,6 +17,7 @@ from __future__ import annotations
 import pathlib
 
 import astropy.units as u
+import pandas as pd
 
 # ── rutas ───────────────────────────────────────────────────────────────────
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -132,11 +133,38 @@ CATALOG_SPOTS = [
     dict(id='C12664', noaa=12664, raw_id='C12664', harpnum=7058, ds='DS03', seed='largest'),
     dict(id='C12670', noaa=12670, raw_id='C12670', harpnum=7100, ds='DS01', seed='largest'),
 ]
+# Manchas con inversiones SPINOR-2D del catálogo MODEST (Castellanos Durán et al. 2024).
+# La ventana de HMI es el intervalo real del barrido (del nombre del archivo hinode4d, no de
+# la tabla del catálogo) ± HINODE_MARGEN. Cada barrido es su propia descarga (raw_id).
+# `inv` es la carpeta en data/raw/hinode/descarga_gwdg/.
+HINODE_DIR = RAW_DIR / 'hinode' / 'descarga_gwdg'
+HINODE_MARGEN_MIN = 30
+HINODE_SPOTS = [
+    dict(id='H11692_0411', noaa=11692, raw_id='H11692_0411', harpnum=2546, inv='411',
+         barrido=('2013-03-14 12:01', '2013-03-14 12:36')),
+    dict(id='H11692_0412', noaa=11692, raw_id='H11692_0412', harpnum=2546, inv='412',
+         barrido=('2013-03-14 21:00', '2013-03-14 21:35')),
+    dict(id='H11309_0215', noaa=11309, raw_id='H11309_0215', harpnum=918, inv='215',
+         barrido=('2011-10-07 02:31', '2011-10-07 03:18')),
+]
+#: Barridos descartados y por qué (no se descargan ni se procesan).
+HINODE_DESCARTADAS = {
+    '0139': 'NOAA 11203 en el borde derecho del barrido: centro de la umbra a 10.5" del borde, '
+            '~15 % del área de la penumbra afuera y sin Sol tranquilo al oeste',
+    '0140': 'NOAA 11203, igual que 0139 (centro a 12.6" del borde)',
+}
+
 for _s in LOPTIEN_SPOTS:
     _s.setdefault('seed', 'largest')
     _s['kind'] = 'loptien'
 for _s in CATALOG_SPOTS:
     _s['kind'] = 'catalog'
+for _s in HINODE_SPOTS:
+    _s.setdefault('seed', 'largest')
+    _s['kind'] = 'hinode'
+    _t0 = pd.Timestamp(_s['barrido'][0]) - pd.Timedelta(minutes=HINODE_MARGEN_MIN)
+    _t1 = pd.Timestamp(_s['barrido'][1]) + pd.Timedelta(minutes=HINODE_MARGEN_MIN)
+    _s['t_start'], _s['t_end'] = f'{_t0:%Y-%m-%d %H:%M:%S}', f'{_t1:%Y-%m-%d %H:%M:%S}'
 
 WINDOW_HOURS = 48  # ventana de las manchas propias
 
@@ -182,7 +210,8 @@ def all_spots():
 
 
 def spot(spot_id):
-    for s in all_spots():
+    """Busca en las tres familias (Löptien, catálogo y Hinode)."""
+    for s in all_spots() + HINODE_SPOTS:
         if s['id'] == spot_id:
             return s
     raise KeyError(spot_id)
