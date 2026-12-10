@@ -1,0 +1,8 @@
+# Probado con Python 3.11. Instalar con:  pip install -r requirements.txt
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+astropy>=6.0
+sunpy>=6.0        # coordenadas heliográficas (sin extras: no hace falta descargar nada)
+matplotlib>=3.8
+pytest>=8.0
