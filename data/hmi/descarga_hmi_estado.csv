@@ -1,0 +1,13 @@
+id,producto,status,n_files,n_records
+H11692_0411,hmi.Ic_720s,ok,9,
+H11692_0411,hmi.M_720s,ok,9,
+H11692_0411,hmi.V_720s,ok,9,
+H11692_0411,hmi.sharp_cea_720s,ok,72,9.0
+H11692_0412,hmi.Ic_720s,ok,8,
+H11692_0412,hmi.M_720s,ok,8,
+H11692_0412,hmi.V_720s,ok,8,
+H11692_0412,hmi.sharp_cea_720s,ok,64,8.0
+H11309_0215,hmi.Ic_720s,ok,10,
+H11309_0215,hmi.M_720s,ok,10,
+H11309_0215,hmi.V_720s,ok,10,
+H11309_0215,hmi.sharp_cea_720s,ok,80,10.0

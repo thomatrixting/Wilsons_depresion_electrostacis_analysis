@@ -1,12 +1,15 @@
-# Datos pesados (FITS): se regeneran con los notebooks 01-03
-data/raw/
+# Datos pesados: se descargan o se generan (ver docs/procedimiento_s5s6.md)
+data/raw/**
+!data/raw/hinode/descarga_gwdg/.gitkeep
 data/interim/
-data/processed/
-# Se versionan: data/catalog/, data/raw/windows.csv, data/processed/*.csv y sumary.html
+data/processed/**
+!data/processed/.gitkeep
+# Se versionan: data/catalog/, data/raw/windows.csv y sumary.html
 __pycache__/
 .ipynb_checkpoints/
 notebooks/_smoke_*
+data/hinode_modest/**
+!data/hinode_modest/LEEME.md
 
 description.md
 sun_spots_pulsation
-tests/

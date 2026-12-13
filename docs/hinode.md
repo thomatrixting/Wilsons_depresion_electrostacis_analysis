@@ -9,7 +9,7 @@ Se tomaron tres barridos de Hinode/SP invertidos con SPINOR-2D (catálogo MODEST
 1. **El campo de Hinode y el de HMI coinciden.** En $\log\tau=-0.8$, degradado a 1″, $|B_z|$ de Hinode y el de SHARP difieren en un 1–6 % píxel a píxel (umbra y penumbra). La única excepción es el núcleo umbral de 11692, donde Hinode da un 15–30 % menos.
 2. **La divergencia horizontal de Hinode confirma la $L$ de HMI.** Con $\nabla\cdot\mathbf B=0$, $\nabla_h\cdot\mathbf B_h$ de Hinode (0.3″) predice que $|B_z|$ cae 490–650 G/Mm en el centro de la umbra. El modelo autosimilar ajustado a HMI (1″) da 570–630 G/Mm. Son dos instrumentos, dos resoluciones y dos métodos distintos, y es la primera validación externa de la $L$ que usa el proyecto.
 3. **El gradiente vertical que da la inversión no cumple $\nabla\cdot\mathbf B=0$.** Entre nodos, $-\partial_zB_z$ vale entre −1 800 y +11 000 G/Mm en el centro de la umbra, es decir, de 3 a 25 veces lo que pide la divergencia, y en 0412 tiene el signo al revés. En la penumbra el error aparece **solo del lado del limbo** (−2 200 a −2 800 G/Mm, contra ≈ 0 del lado del centro) en los tres barridos.
-4. **Por eso el método de Löptien no da una $z_{div}$ física con estos datos.** Para cerrar $\nabla\cdot\mathbf B=0$, la penumbra tendría que tener una pendiente $\partial_rz_W\approx-1$: entre 18 y 31 veces la de una depresión de 400–500 km y con el signo contrario, o sea, una umbra *elevada*. Los ajustes dan $Z_W$ de −20 000 a +1 000 km y cambian por miles de km según $K$ y los nodos usados. El código sí recupera la depresión en una mancha sintética (±12 %, `tests_simulacion/test_loptien.py`), así que el límite está en los gradientes de la inversión y no en la implementación.
+4. **Por eso el método de Löptien no da una $z_{div}$ física con estos datos.** Para cerrar $\nabla\cdot\mathbf B=0$, la penumbra tendría que tener una pendiente $\partial_rz_W\approx-1$: entre 18 y 31 veces la de una depresión de 400–500 km y con el signo contrario, o sea, una umbra *elevada*. Los ajustes dan $Z_W$ de −20 000 a +1 000 km y cambian por miles de km según $K$ y los nodos usados. El código sí recupera la depresión en una mancha sintética (±12 %, `tests/test_loptien.py`), así que el límite está en los gradientes de la inversión y no en la implementación.
 5. **$Z_W$ de HMI para estas manchas (nivel 2, Maltby + Modelo S):** 340–410 km con presión sola y 400–500 km con curvatura $n=-1$, con un error por frame de 1–3 km. No hay $z_{div}$ de Hinode con qué compararlo.
 
 ## Archivos
@@ -24,7 +24,7 @@ Se tomaron tres barridos de Hinode/SP invertidos con SPINOR-2D (catálogo MODEST
 | `scripts/hinode/preparar_hinode.py` | Escribe `data/processed/hinode/<id>.npz` y `docs/figuras/hinode_prep_<id>.png` |
 | `scripts/hinode/pipeline_hmi.py` | HMI por 02 → 03 → `perfiles.ajustar_serie`; escribe `resultados/hinode/series/` |
 | `scripts/hinode/comparar.py` | Todo lo de este documento: tablas en `resultados/hinode/` y figuras `docs/figuras/hinode_*.png` |
-| `tests_simulacion/test_zrel.py`, `test_loptien.py` | 4 + 4 pruebas |
+| `tests/test_zrel.py`, `test_loptien.py` | 4 + 4 pruebas |
 
 ## 1. Datos
 
@@ -160,7 +160,7 @@ El ajuste completo (`resultados/hinode/loptien_ajustes.csv`) hace lo mismo con m
 
 El ajuste baja $\chi^2$ entre un 44 y un 99 %, así que encuentra un mínimo. Pero ese mínimo es una elevación de varios Mm que cambia con $K$, mientras que la $Z_W$ de HMI es de 400–500 km. **No se reporta una $z_{div}$ de Hinode.**
 
-Para descartar que el problema sea del código: con una mancha autosimilar sintética, muestreada en tres superficies $\tau$ hundidas una depresión conocida, `loptien.ajustar` recupera la profundidad dentro del 12 % y da $Z_W\approx0$ cuando no hay depresión (`tests_simulacion/test_loptien.py`). Con ruido de 30 G por nodo la dispersión ya es de ±375 km, así que incluso con gradientes sanos el método pediría datos muy limpios.
+Para descartar que el problema sea del código: con una mancha autosimilar sintética, muestreada en tres superficies $\tau$ hundidas una depresión conocida, `loptien.ajustar` recupera la profundidad dentro del 12 % y da $Z_W\approx0$ cuando no hay depresión (`tests/test_loptien.py`). Con ruido de 30 G por nodo la dispersión ya es de ±375 km, así que incluso con gradientes sanos el método pediría datos muy limpios.
 
 ## 8. Repetibilidad: 0411 contra 0412
 
@@ -203,12 +203,12 @@ Con estos datos se puede comprobar 2: invertir el caso con la misma mancha más 
 ## 11. Cómo regenerar
 
 ```bash
-PY=/home/thomas/miniconda3/envs/sun-spots/bin/python
+PY=python   # el python del entorno sun-spots
 $PY scripts/hinode/descargar_hmi.py          # HMI (solo una vez)
 $PY scripts/hinode/pipeline_hmi.py           # 02 → 03 → ajustes por frame
 $PY scripts/hinode/preparar_hinode.py        # MODEST → data/processed/hinode/*.npz
 $PY scripts/hinode/comparar.py               # tablas y figuras de este documento
-$PY tests_simulacion/test_zrel.py && $PY tests_simulacion/test_loptien.py
+$PY tests/test_zrel.py && $PY tests/test_loptien.py
 ```
 
 | Tabla (`resultados/hinode/`) | Contenido |
