@@ -14,6 +14,7 @@ Las dos familias de manchas se tratan distinto solo en la ventana de tiempo:
 
 from __future__ import annotations
 
+import os
 import pathlib
 
 import astropy.units as u
@@ -21,11 +22,18 @@ import pandas as pd
 
 # ── rutas ───────────────────────────────────────────────────────────────────
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / 'data'
+
+#: Con la variable de entorno WILSON_MUESTRA=1 todo el pipeline de HMI lee y escribe en
+#: data_sample/ (10 frames de C12526 que sí están en el repo) y `all_spots()` devuelve solo
+#: esa mancha. Ver scripts/correr_muestra.py.
+MUESTRA = os.environ.get('WILSON_MUESTRA', '') not in ('', '0')
+MUESTRA_SPOTS = ['C12526']
+
+DATA_DIR = ROOT / ('data_sample' if MUESTRA else 'data')
 RAW_DIR = DATA_DIR / 'raw'            # descargas tal cual (01)
 INTERIM_DIR = DATA_DIR / 'interim'    # frames corregidos (02)
 PROCESSED_DIR = DATA_DIR / 'processed'  # máscaras + mapas finales (03)
-CATALOG_DIR = DATA_DIR / 'catalog'    # SRS de NOAA de las manchas propias
+CATALOG_DIR = ROOT / 'data' / 'catalog'  # SRS de NOAA de las manchas propias (también en modo muestra)
 
 #: Proyecto de oscilaciones, de donde se pueden reutilizar frames ya descargados.
 PREVIOUS_PROJECT_RAW = ROOT / 'sun_spots_pulsation' / 'data' / 'raw'
@@ -206,7 +214,10 @@ def _attach_catalog_windows():
 
 def all_spots():
     _attach_catalog_windows()
-    return LOPTIEN_SPOTS + CATALOG_SPOTS
+    spots = LOPTIEN_SPOTS + CATALOG_SPOTS
+    if MUESTRA:
+        spots = [s for s in spots if s['id'] in MUESTRA_SPOTS]
+    return spots
 
 
 def spot(spot_id):

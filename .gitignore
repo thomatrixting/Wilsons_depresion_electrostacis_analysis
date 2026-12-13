@@ -13,3 +13,7 @@ data/hinode_modest/**
 
 description.md
 sun_spots_pulsation
+# Muestra: solo se versionan los crudos; interim/, processed/ y salida/ los genera scripts/correr_muestra.py
+data_sample/interim/
+data_sample/processed/
+data_sample/salida/
