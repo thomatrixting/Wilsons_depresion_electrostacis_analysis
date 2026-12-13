@@ -42,3 +42,17 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/04_simulacion.ipyn
 ```
 
 Hacen falta los FITS de `data/processed/` (notebooks 02 y 03).
+
+## Hinode (MODEST) — `hinode/`
+
+Tres barridos de Hinode/SP (NOAA 11692 ×2, 11309) comparados con HMI y con el método de $\nabla\cdot\mathbf B=0$ de Löptien. Explicación completa en [`docs/hinode.md`](../docs/hinode.md); se regenera con `scripts/hinode/comparar.py`.
+
+- $B_z$ de Hinode ($\log\tau=-0.8$) coincide con SHARP (1–6 %), y su $\nabla_h\cdot\mathbf B_h$ confirma la $L$ de HMI (dentro de un 15 %).
+- El $\partial_zB_z$ entre nodos de la inversión es 3–25 veces mayor que la divergencia y asimétrico entre limbo y centro: **no hay $z_{div}$ de Hinode** (los ajustes dan elevaciones de varios Mm).
+
+| Archivo | Qué tiene |
+|---|---|
+| `hinode/resumen.csv` | Una fila por barrido |
+| `hinode/perfiles_<id>.csv` | Perfiles radiales de $G_{div}$, $G_{inv}$, $G_{HMI}$ y $B_z$ |
+| `hinode/loptien_ajustes.csv` | $Z_W$ de Löptien con $K=2,3,4$ |
+| `hinode/series/ajuste_<id>.csv` | HMI frame por frame |
